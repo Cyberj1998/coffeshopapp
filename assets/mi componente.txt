@@ -1,0 +1,125 @@
+import { StatusBar } from 'expo-status-bar';
+import { StyleSheet, Text, View, Image, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+//---------components
+import Drinks from './components/Drinks';
+
+
+import { useState, useEffect } from 'react';
+
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = 'https://vbjtxjprqjeydsnyrxgp.supabase.co'
+const supabaseKey ='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZianR4anBycWpleWRzbnlyeGdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzUyMjc3MzMsImV4cCI6MjA1MDgwMzczM30.pYIhd7THaDdRVQhk13oQv30g0ndz3af1LvWE0oSVj0s'
+const supabase = createClient(supabaseUrl, supabaseKey)
+
+export default function App() {
+
+  const[products,setProducts]=useState([])
+
+  const fetchData = async () => { 
+    let { data: cafeteria, error } = await supabase
+    .from('cafeteria')
+    .select('*')
+
+    if(error){
+      alert(`error ${error}`)
+    } else{
+      setProducts(cafeteria)
+    }   
+
+  }
+
+  useEffect(()=>{
+    fetchData()
+  },[])
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView 
+        style={styles.scrollArea} 
+        showsVerticalScrollIndicator={true} 
+        contentContainerStyle={styles.contentContainer}
+      >
+        {products.map((product)=>(
+          <View key={product.id} style={styles.card}>
+            <Text style={styles.title}>{product.name}</Text>
+            <Image 
+              src={product.img} 
+              style={styles.image} 
+              resizeMode="contain" 
+            />
+            <Text style={styles.price}>{product.price}</Text>
+          </View>
+        ))}
+      </ScrollView>
+      <View style={styles.bottomTab}>
+
+      </View>
+      <StatusBar style="auto" />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scrollArea: {
+    width: '100%',
+    height: 700,
+    borderWidth: 2,
+    borderColor: 'red',
+  },
+  contentContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between', 
+  },
+  bottomTab: {
+    zIndex: 50,
+    height: 50,
+    width: '100%',
+    backgroundColor: '#999999',
+  },
+  card: {
+    backgroundColor: '#FFFFFF', 
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 5, 
+    shadowColor: '#000', 
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 2 },
+    shadowRadius: 4,
+    padding: 15,
+    margin: 10,
+    alignItems: 'center', 
+    height: 250,
+    width: 170, 
+    overflow: 'hidden', 
+  },
+  title: {
+    fontSize: 16, 
+    fontWeight: 'bold', 
+    marginBottom: 10,
+    textAlign: 'center', 
+    color: '#333', 
+  },
+  image: {
+    borderColor: '#212121',
+    width: '100%',
+    height: 150, 
+    resizeMode: 'cover', 
+    borderRadius: 10,
+    marginBottom: 10,
+  },
+  price: {
+    fontSize: 14, 
+    color: '#4CAF50', 
+    fontWeight: 'bold', 
+  },
+});
